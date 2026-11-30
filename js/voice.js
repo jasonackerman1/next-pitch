@@ -1,4 +1,4 @@
-// Skip reads the cards aloud: the question, each answer choice with its letter, and after he
+// The card's character (js/cast.js; Skip unless the unit has its own) reads the cards aloud: the question, each answer choice with its letter, and after he
 // answers, the call plus the "why". Recorded clips (tools/make_voice.py → audio/), not the
 // device's robot voice. Answer choices are separate clips because their order is shuffled
 // every time, so the letters get stitched in to match the screen.
@@ -6,6 +6,7 @@
 // On by default; the speaker button in a lesson mutes it (remembered on this device).
 
 import { VOICE } from './voice-manifest.js';
+import { lineKey } from './cast.js';
 
 /** Shared lines (keys line:<name>). Changing one means re-running tools/make_voice.py. */
 export const VOICE_LINES = {
@@ -94,7 +95,7 @@ export function speak(keys, delay = 0, onDone = null) {
 /**
  * Call after every render with what's on screen. Reads a card once when it appears, and the
  * answer once it's checked; re-renders of the same moment don't repeat anything.
- *   ctx: { key, conceptId, variant, order, tf, answered, correct, rightIndex, resultLine,
+ *   ctx: { key, speaker, conceptId, variant, order, tf, answered, correct, rightIndex, resultLine,
  *          onAnswerDone } — onAnswerDone fires once Skip finishes reading the explanation.
  */
 export function syncVoice(ctx) {
@@ -103,7 +104,7 @@ export function syncVoice(ctx) {
   if (moment === lastKey) return;
   lastKey = moment;
   speak(ctx.answered ? answerKeys(ctx) : questionKeys(ctx), ctx.answered ? 450 : 250, ctx.answered ? ctx.onAnswerDone : null);
-  if (!ctx.answered) preload([`line:${ctx.resultLine}`, 'line:out', 'line:answerIs', ...ctx.order.map((i) => choiceKey(ctx, i)), `${ctx.conceptId}:why`]);
+  if (!ctx.answered) preload([L(ctx, ctx.resultLine), L(ctx, 'out'), L(ctx, 'answerIs'), ...ctx.order.map((i) => choiceKey(ctx, i)), `${ctx.conceptId}:why`]);
 }
 
 /** Read the card on screen again (the speaker button). */
@@ -113,21 +114,26 @@ export function replayVoice(ctx) {
   speak(ctx.answered ? answerKeys(ctx) : questionKeys(ctx));
 }
 
+/** A shared line in the voice of whoever is reading this card (ctx.speaker). */
+function L(ctx, name) {
+  return lineKey(ctx.speaker, name);
+}
+
 function choiceKey(ctx, i) {
-  if (ctx.tf) return i === 0 ? 'line:true' : 'line:false';
+  if (ctx.tf) return L(ctx, i === 0 ? 'true' : 'false');
   return `${ctx.conceptId}:${ctx.variant}:c${i}`;
 }
 
 function questionKeys(ctx) {
   const keys = [`${ctx.conceptId}:${ctx.variant}:q`];
   // Field questions are answered on the field, so their targets aren't read out as A, B, C.
-  if (!ctx.tf && !ctx.ask) ctx.order.forEach((i, pos) => keys.push(`line:${'ABCDEF'[pos]}`, choiceKey(ctx, i)));
+  if (!ctx.tf && !ctx.ask) ctx.order.forEach((i, pos) => keys.push(L(ctx, 'ABCDEF'[pos]), choiceKey(ctx, i)));
   return keys;
 }
 
 function answerKeys(ctx) {
-  const keys = [`line:${ctx.resultLine}`];
-  if (!ctx.correct) keys.push('line:answerIs', choiceKey(ctx, ctx.rightIndex));
+  const keys = [L(ctx, ctx.resultLine)];
+  if (!ctx.correct) keys.push(L(ctx, 'answerIs'), choiceKey(ctx, ctx.rightIndex));
   keys.push(`${ctx.conceptId}:why`);
   return keys;
 }

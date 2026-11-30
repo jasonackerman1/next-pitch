@@ -1,4 +1,4 @@
-"""Records Skip's voice for every card (edge-tts, a free Microsoft neural voice).
+"""Records every card in its character's voice (js/cast.js) (edge-tts, a free Microsoft neural voice).
 
 Run after changing any card text, or the shared lines in js/voice.js:
     .venv/bin/python tools/make_voice.py
@@ -18,8 +18,7 @@ from pathlib import Path
 
 import edge_tts
 
-VOICE = 'en-US-AndrewNeural'
-RATE = '+6%'
+SKIP = {'voice': 'en-US-AndrewNeural', 'rate': '+6%', 'pitch': '+0Hz'}  # --sample only
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO = ROOT / 'audio'
 MANIFEST = ROOT / 'js' / 'voice-manifest.js'
@@ -42,17 +41,19 @@ def spoken(text):
     return re.sub(r'\s+', ' ', t).strip()
 
 
-def clip_name(text):
-    return hashlib.sha1(f'{VOICE}|{RATE}|{text}'.encode()).hexdigest()[:14] + '.mp3'
+def clip_name(text, v):
+    # Pitch only joins the hash when it's changed, so Skip's existing clips keep their names.
+    tag = f"{v['voice']}|{v['rate']}|" + (f"{v['pitch']}|" if v['pitch'] != '+0Hz' else '')
+    return hashlib.sha1(f'{tag}{text}'.encode()).hexdigest()[:14] + '.mp3'
 
 
-async def record(text, dest, sem):
+async def record(text, v, dest, sem):
     async with sem:
         with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as tmp:
             raw = Path(tmp.name)
         for attempt in range(7):
             try:
-                await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(raw))
+                await edge_tts.Communicate(text, v['voice'], rate=v['rate'], pitch=v['pitch']).save(str(raw))
                 break
             except Exception as err:  # the free service pushes back when it's busy; wait it out
                 if attempt == 6:
@@ -65,39 +66,41 @@ async def record(text, dest, sem):
 
 
 async def main():
-    lines = json.loads(subprocess.run(['node', str(ROOT / 'tools' / 'voice_lines.mjs')], capture_output=True, text=True, check=True).stdout)
+    data = json.loads(subprocess.run(['node', str(ROOT / 'tools' / 'voice_lines.mjs')], capture_output=True, text=True, check=True).stdout)
+    cast, lines = data['cast'], data['lines']
     AUDIO.mkdir(exist_ok=True)
     manifest = {}
     todo = {}
     for line in lines:
         say = spoken(line['text'])
-        name = clip_name(say)
+        v = cast[line['speaker']]
+        name = clip_name(say, v)
         manifest[line['key']] = name
         if not (AUDIO / name).exists():
-            todo[name] = say
+            todo[name] = (say, v)
     print(f'{len(lines)} lines, {len(set(manifest.values()))} clips, {len(todo)} to record')
     sem = asyncio.Semaphore(3)
     done = 0
     failed = []
-    async def one(name, say):
+    async def one(name, say, v):
         nonlocal done
         try:
-            await record(say, AUDIO / name, sem)
+            await record(say, v, AUDIO / name, sem)
         except Exception:
-            failed.append(say)
+            failed.append(name)
             return
         done += 1
         if done % 50 == 0:
             print(f'  {done}/{len(todo)}')
-    await asyncio.gather(*(one(n, s) for n, s in todo.items()))
+    await asyncio.gather(*(one(n, s, v) for n, (s, v) in todo.items()))
 
     if failed:
         # Lines that still failed get no clip for now (the app just skips them); run again later.
-        bad = {clip_name(t) for t in failed}
+        bad = set(failed)
         manifest = {k: v for k, v in manifest.items() if v not in bad}
         print(f'{len(failed)} lines failed (service busy). Run the script again to fill them in:')
-        for t in failed[:10]:
-            print('   ', t[:70])
+        for n in failed[:10]:
+            print('   ', todo[n][0][:70])
     keep = set(manifest.values())
     stale = [f for f in AUDIO.glob('*.mp3') if f.name not in keep]
     for f in stale:
@@ -111,6 +114,6 @@ async def main():
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--sample':
         # Hear one line before recording everything: tools/make_voice.py --sample "text" out.mp3
-        asyncio.run(edge_tts.Communicate(spoken(sys.argv[2]), VOICE, rate=RATE).save(sys.argv[3]))
+        asyncio.run(edge_tts.Communicate(spoken(sys.argv[2]), SKIP['voice'], rate=SKIP['rate']).save(sys.argv[3]))
     else:
         asyncio.run(main())

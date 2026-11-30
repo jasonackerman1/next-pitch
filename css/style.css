@@ -1189,6 +1189,10 @@ div.lvl-head { cursor: default; }
 .lesson-grid { display: flex; flex-direction: column; gap: 16px; }
 .lesson-col { display: flex; flex-direction: column; gap: 14px; }
 @media (min-width: 768px) { .prompt { font-size: 1.6rem; } }
+/* Whoever reads the card (js/cast.js) sits beside the question. */
+.prompt-row { display: flex; align-items: center; gap: 12px; }
+.prompt-face { width: 68px; height: 68px; flex-shrink: 0; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); animation: pop-in 0.35s cubic-bezier(.2, 1.6, .4, 1); }
+@media (min-width: 768px) { .prompt-face { width: 84px; height: 84px; } }
 @media (min-width: 1024px) {
   .focus-body-inner-wide { max-width: 1000px; }
   .lesson-grid:not(.lesson-grid-single) {

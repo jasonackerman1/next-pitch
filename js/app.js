@@ -5,6 +5,7 @@ import { IQ_REWARDS, IQ_UNITS } from './iq-content.js';
 import { PLAYS } from './iq-plays.js';
 import { fieldHtml, syncField } from './field.js';
 import { syncVoice, replayVoice, stopVoice, voiceOn, setVoiceOn, speak } from './voice.js';
+import { CAST, speakerForUnit } from './cast.js';
 import {
   OUTS_PER_INNING, MASTERED_BOX, STEP_NAMES, RANKS, todayKey, normalizeIq, outsToday, rankFor, conceptById, resolveVariant,
   unitStatuses, freshConceptIds, masteryTotals, makeCard, buildLesson, buildReviewLesson, applyLesson, displayStreak, weekPlayed,
@@ -54,6 +55,13 @@ function icon(name) {
 // Old mood names still work: happy, cheer, oops, think.
 
 const SKIP_MOODS = { cheer: 'excited', oops: 'surprised', think: 'thinking' };
+
+/** The face of whoever reads a card (js/cast.js). Skip uses his own moods; the cast have
+ *  four faces each: talk, right, laugh, oops. */
+function castFace(speaker, face, extraClass = '') {
+  if (!speaker || speaker === 'skip') return skipSvg(face === 'talk' ? 'happy' : face, extraClass);
+  return `<img class="skip ${extraClass}" src="img/cast/${speaker}/head-${face}.webp" alt="" draggable="false">`;
+}
 
 function skipSvg(mood = 'happy', extraClass = '') {
   const name = SKIP_MOODS[mood] || mood;
@@ -1636,6 +1644,8 @@ function renderIqLesson() {
   const pct = Math.round((done / lesson.cards.length) * 100);
   const unit = IQ_UNITS.find((u) => u.concepts.some((c) => c.id === concept.id));
   const ustyle = unit ? unitStyle(unit) : null;
+  const speaker = unit ? speakerForUnit(unit.id) : 'skip';
+  const speakerName = CAST[speaker].name;
 
   const choices = card.order.map((i, pos) => {
     let cls = '';
@@ -1656,11 +1666,13 @@ function renderIqLesson() {
   } else {
     const inningEnds = !correct && lesson.mode === 'play' && outs >= OUTS_PER_INNING;
     const title = correct ? RIGHT_LINES[lesson.index % RIGHT_LINES.length] : lesson.mode === 'play' ? (inningEnds ? 'Inning\'s over!' : 'That\'s an out!') : 'Not quite!';
-    const face = correct ? RIGHT_FACES[lesson.index % RIGHT_FACES.length] : inningEnds ? 'gameface' : 'surprised';
+    const face = speaker === 'skip'
+      ? (correct ? RIGHT_FACES[lesson.index % RIGHT_FACES.length] : inningEnds ? 'gameface' : 'surprised')
+      : (correct ? (lesson.index % 2 ? 'laugh' : 'right') : 'oops');
     const nextLabel = inningEnds ? 'End inning' : lesson.index === lesson.cards.length - 1 ? 'Finish' : 'Continue';
     footer = `<footer class="footer ${correct ? 'footer-right' : 'footer-wrong'}"><div class="footer-inner">
       <div class="feedback">
-        ${skipSvg(face, 'feedback-skip')}
+        ${castFace(speaker, face, 'feedback-skip')}
         <div class="feedback-main">
           <p class="feedback-title">${title}</p>
           <div class="feedback-note">
@@ -1671,7 +1683,7 @@ function renderIqLesson() {
       </div>
       ${explainReady()
     ? `<button class="btn ${correct ? 'btn-correct' : 'btn-red'} btn-block" data-action="iq-next">${nextLabel}</button>`
-    : `<button class="btn ${correct ? 'btn-correct' : 'btn-red'} btn-block btn-listening" disabled style="--listen:${explainGate.ms}ms" aria-label="Listen to Skip first">${icon('speaker')}<span>Listen to Skip…</span></button>`}
+    : `<button class="btn ${correct ? 'btn-correct' : 'btn-red'} btn-block btn-listening" disabled style="--listen:${explainGate.ms}ms" aria-label="Listen to ${speakerName} first">${icon('speaker')}<span>Listen to ${speakerName}…</span></button>`}
     </div></footer>`;
   }
 
@@ -1692,7 +1704,7 @@ function renderIqLesson() {
               <span class="tag" ${ustyle ? `style="--tag:${ustyle.color}"` : ''}>${unit ? `${icon(ustyle.icon)}${escapeHtml(unit.title)}` : escapeHtml(concept.title)}</span>
               ${concept.realPlay ? '<span class="tag tag-real">From your season</span>' : ''}
             </div>
-            <h1 class="prompt">${escapeHtml(resolved.prompt)}</h1>
+            <div class="prompt-row">${castFace(speaker, 'talk', 'prompt-face')}<h1 class="prompt">${escapeHtml(resolved.prompt)}</h1></div>
             ${resolved.ask ? askHtml(resolved, answered ? selected : pending) : `<div class="choices">${choices}</div>`}
           </div>
         </div>
@@ -1804,6 +1816,7 @@ function voiceContext() {
   const resolved = resolveVariant(conceptById(card.conceptId), card.variant);
   const answered = lesson.selected != null;
   const correct = answered && lesson.selected === resolved.answer;
+  const unit = IQ_UNITS.find((u) => u.concepts.some((c) => c.id === card.conceptId));
   let resultLine = `right-${lesson.index % RIGHT_LINES.length}`;
   if (answered && !correct) {
     if (lesson.mode !== 'play') resultLine = 'notQuite';
@@ -1811,6 +1824,7 @@ function voiceContext() {
   }
   return {
     key: `${lesson.index}:${card.conceptId}:${card.variant}`,
+    speaker: unit ? speakerForUnit(unit.id) : 'skip',
     conceptId: card.conceptId,
     variant: card.variant,
     order: card.order,

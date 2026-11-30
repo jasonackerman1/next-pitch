@@ -1,5 +1,17 @@
 # Heads Up (formerly Next Pitch) — Project Status
 
+## Rotating cast: Waffles and Rally live (2026-11-30)
+
+Owen loves Duolingo's variety of characters and voices, so each unit gets its own character who reads its cards, reacts to the answer and explains it. Skip stays the host (home, results, rank-ups) and reads any unit without a character. Voices change between cards, never mid-card.
+
+- **Cast (agreed with Owen):** Skip (host); Waffles, a waffle (Count Smarts, Hitter's IQ); Frank, a hot dog umpire (Know the Rules); Scoop, a first baseman's mitt (First Base, Owen's position; content to grow); Hops, an infield glove (Up the Middle, Around the Diamond); a wall monster, our own shaggy green monster in the outfield wall (Outfield, plus big-moment cameos; Owen names him); Rally, our own fuzzy hype mascot (Baserunning, Leads & Steals); Sunny, a calm sunflower seed (Awareness, Reset). Catcher's mitt parked until there's catcher content or a team version. Never draw real team mascots (Phanatic, Wally): owned characters, public app.
+- **Done and live:** Waffles (Roger voice) and Rally (Guy voice, faster and higher). Each card shows the character's talking face next to the question, then thumbs-up / laughing (right) or "whoa" (wrong) in the result bar; the button says "Listen to <name>…".
+- **How it works:** `js/cast.js` maps units to characters and characters to voices. `tools/make_voice.py` records each card in its character's voice, plus each character's own copy of the shared card lines (A–F, True/False, Correct!, That's an out…) as `<id>|line:<name>`. Skip's clips kept their names (nothing re-recorded).
+- **Art pipeline:** Jay makes every image in ChatGPT from prompts in `_brand/CAST_ART_REQUEST.md` (gitignored); Claude reviews each one, never edits art itself (Jay's call after a bad attempt). 6 images per character: model, talking head, right, laugh, oops, pose. `tools/align_heads.py <id>` lines faces up (`--anchor fur` when there's no helmet-only navy anchor); `tools/remove_checker.py` removes a painted-in checkerboard. Faces → `img/cast/<id>/head-*.webp` (`tools/process_art.py`).
+- **Adding the next character:** art → `align_heads.py` → `process_art.py` → entry in `CAST` + units in `UNIT_SPEAKER` → `make_voice.py` → add the 4 webp to `sw.js`. Voice samples for picking go in `_brand/voice-samples/<id>/`.
+- **Next:** the wall monster (Owen names him; cartoon-friendly monster teeth), then Frank, Scoop, Hops, Sunny. Later: player cards from the poses, wall-monster cameos, more First Base content, a whole-team version (position packs: first base, catcher, pitcher).
+- `sw.js` cache v18.
+
 ## Hitter's IQ unit + coach review spreadsheet (2026-11-06)
 
 - **New unit u11 "Hitter's IQ"** (shown after Count Smarts, pink, flame icon): 12 situations / 36 cards: first pitch, hunt your pitch, 0-2 don't chase, full count two outs, runner on third <2 outs, runner on second no outs (move him over), infield in, make the pitcher work, after back-to-back walks, Pitch Smart limits, time the pitcher, leading off. 2 drag-the-ball field questions. Plays + voice done (`check_plays` 288/288).
