@@ -46,7 +46,14 @@ for s in (180, 192, 512):
 
 # The cast: each character's four faces, already lined up by tools/align_heads.py <name>
 # (_brand/art/cast/aligned/), so they keep their full square canvas like Skip's.
-CAST = ['waffles', 'rally', 'moss']
+# ZOOM crops in on tall, thin heads (Frank's hot dog) so they don't look small next to round ones.
+CAST = ['waffles', 'rally', 'moss', 'frank']
+ZOOM = {'frank': 1.25}
 for who in CAST:
     for face in ['talk', 'right', 'laugh', 'oops']:
-        save(Image.open(SRC / 'cast' / 'aligned' / f'{who}-head-{face}.png'), ROOT / 'img/cast' / who / f'head-{face}.png', size=300)
+        img = Image.open(SRC / 'cast' / 'aligned' / f'{who}-head-{face}.png')
+        if who in ZOOM:
+            half = img.width / ZOOM[who] / 2
+            c = img.width / 2
+            img = img.crop((round(c - half), round(c - half), round(c + half), round(c + half)))
+        save(img, ROOT / 'img/cast' / who / f'head-{face}.png', size=300)
