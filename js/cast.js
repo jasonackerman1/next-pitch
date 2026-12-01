@@ -9,6 +9,7 @@ export const CAST = {
   skip: { name: 'Skip', voice: 'en-US-AndrewNeural', rate: '+6%', pitch: '+0Hz' },
   waffles: { name: 'Waffles', voice: 'en-US-RogerNeural', rate: '+8%', pitch: '+0Hz' },
   rally: { name: 'Rally', voice: 'en-US-GuyNeural', rate: '+15%', pitch: '+20Hz' },
+  moss: { name: 'Moss', voice: 'en-US-ChristopherNeural', rate: '-6%', pitch: '-12Hz' },
 };
 
 /** Unit id → character id. Units not listed are Skip's. */
@@ -17,6 +18,7 @@ export const UNIT_SPEAKER = {
   u11: 'waffles', // Hitter's IQ
   u7: 'rally', // Baserunning
   u8: 'rally', // Leads & Steals
+  u3: 'moss', // Outfield
 };
 
 /** Shared lines a character says during a card, so each one records its own copy. */

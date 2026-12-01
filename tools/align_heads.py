@@ -7,6 +7,7 @@ and puts them all on the same canvas (with room for extras like a thumbs-up).
     .venv/bin/python tools/align_heads.py rally --anchor fur
 --anchor fur lines faces up from the top of the cap to the bottom of the red fur instead of by the
 navy cap: use it when tears, sweat drops or dark outlines read as navy and throw the helmet box off (Rally).
+--anchor green does the same from the top to the bottom of the green fur (Moss).
 Reads _brand/art/cast/<name>-head-*.png, writes _brand/art/cast/aligned/<name>-head-*.png.
 """
 import glob
@@ -55,9 +56,27 @@ def fur_box(im):
     return min(xs), top, max(xs), max(ys)
 
 
+def green_box(im):
+    """Top to bottom of the green fur (Moss). His tears and sweat drops have dark outlines that
+    read as navy, so the cap box would throw the scale off."""
+    w, h = im.size
+    px = im.load()
+    xs, ys = [], []
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            r, g, b, a = px[x, y]
+            if a > 200 and g > 130 and r < 140 and b < 90:  # grass-green fur
+                xs.append(x)
+                ys.append(y)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+ANCHORS = {'helmet': helmet_box, 'fur': fur_box, 'green': green_box}
+
+
 def main():
     name = sys.argv[1]
-    anchor = fur_box if '--anchor' in sys.argv and sys.argv[sys.argv.index('--anchor') + 1] == 'fur' else helmet_box
+    anchor = ANCHORS[sys.argv[sys.argv.index('--anchor') + 1]] if '--anchor' in sys.argv else helmet_box
     ref_path = os.path.join(CAST, f'{name}-head-talk.png')
     ref = Image.open(ref_path).convert('RGBA')
     rbox = anchor(ref)
