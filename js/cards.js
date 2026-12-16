@@ -26,7 +26,7 @@ const IQ_MAX = 150;
 export const HAS_SCENE = new Set(['rally']);
 
 // Card order, numbers, colors and the back-of-card scouting report.
-// The scouting reports are DRAFTS for Jay to approve.
+// Scouting reports approved by Jay (2026-12-16).
 export const CARDS = [
   { id: 'skip', name: 'Skip', no: 1, color: '#1e40af', sub: 'Team Captain', starter: true,
     scout: 'The captain. Always knows the count, the outs and where the next play goes. First one to say "Heads up!"' },
