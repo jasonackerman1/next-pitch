@@ -1,5 +1,5 @@
-var CACHE_NAME = 'heads-up-cache-v25';
-var NETWORK_FIRST_FILES = ['./', './index.html', './css/style.css', './js/app.js', './js/state.js', './js/gist.js', './js/data.js', './js/iq.js', './js/iq-content.js', './js/iq-plays.js', './js/field.js', './js/voice.js', './js/voice-manifest.js', './js/cast.js', './manifest.json'];
+var CACHE_NAME = 'heads-up-cache-v26';
+var NETWORK_FIRST_FILES = ['./', './index.html', './css/style.css', './js/app.js', './js/state.js', './js/gist.js', './js/data.js', './js/iq.js', './js/iq-content.js', './js/iq-plays.js', './js/field.js', './js/voice.js', './js/voice-manifest.js', './js/cast.js', './js/cards.js', './manifest.json'];
 
 var SHELL_FILES = NETWORK_FIRST_FILES.concat([
   './icons/icon-180.png',
@@ -53,6 +53,14 @@ var SHELL_FILES = NETWORK_FIRST_FILES.concat([
   './img/skip/pose-primary.webp',
   './img/skip/pose-celebrate.webp',
   './img/skip/pose-thumbsup.webp',
+  './img/cards/bomber-pose.webp',
+  './img/cards/frank-pose.webp',
+  './img/cards/moss-pose.webp',
+  './img/cards/pop-pose.webp',
+  './img/cards/rally-pose.webp',
+  './img/cards/rally.webp',
+  './img/cards/stretch-pose.webp',
+  './img/cards/sunny-pose.webp',
   './img/badges/rookie.webp',
   './img/badges/streak.webp',
   './img/badges/headsup.webp',

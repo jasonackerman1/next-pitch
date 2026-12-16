@@ -57,3 +57,20 @@ for who in CAST:
             c = img.width / 2
             img = img.crop((round(c - half), round(c - half), round(c + half), round(c + half)))
         save(img, ROOT / 'img/cast' / who / f'head-{face}.png', size=300)
+
+# Player cards (js/cards.js). A character's card shows its full stadium scene
+# (_brand/art/cast/<id>-card.png) once drawn; until then, its full-body pose or model on the
+# chrome card. After adding a scene, put the id in HAS_SCENE in js/cards.js.
+CARD_STANDINS = {
+    'sunny': 'sunny-model', 'bomber': 'bomber-model', 'moss': 'moss-model', 'stretch': 'stretch-model',
+    'pop': 'pop-model', 'rally': 'rally-pose', 'frank': 'frank-pose',
+}
+for who, src in CARD_STANDINS.items():
+    save(Image.open(SRC / 'cast' / f'{src}.png'), ROOT / 'img/cards' / f'{who}-pose.png', height=560, trim=True)
+    scene = SRC / 'cast' / f'{who}-card.png'
+    if scene.exists():
+        img = Image.open(scene).convert('RGB')
+        img = img.resize((520, round(img.height * 520 / img.width)), Image.LANCZOS)
+        dest = ROOT / 'img/cards' / f'{who}.webp'
+        img.save(dest, quality=85, method=6)
+        print(f'{dest.relative_to(ROOT)}  {img.size}  {dest.stat().st_size // 1024} KB')

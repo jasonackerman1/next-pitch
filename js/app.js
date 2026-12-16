@@ -6,6 +6,7 @@ import { PLAYS } from './iq-plays.js';
 import { fieldHtml, syncField } from './field.js';
 import { syncVoice, replayVoice, stopVoice, voiceOn, setVoiceOn, speak } from './voice.js';
 import { CAST, speakerForUnit } from './cast.js';
+import { allCards, cardUpgrades, awardGold, cardArt, cardFace, UNLOCK_AT, GOLD_STREAK } from './cards.js';
 import {
   OUTS_PER_INNING, MASTERED_BOX, STEP_NAMES, RANKS, todayKey, normalizeIq, outsToday, rankFor, conceptById, resolveVariant,
   unitStatuses, freshConceptIds, masteryTotals, makeCard, buildLesson, buildReviewLesson, applyLesson, displayStreak, weekPlayed,
@@ -21,6 +22,7 @@ const ICONS = {
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 1.5 4 13.6h6.6L9.6 22.5l9.4-12.3h-6.6z"/></svg>',
   ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M7 4.2c2 2.3 2 13.3 0 15.6M17 4.2c-2 2.3-2 13.3 0 15.6"/></svg>',
   diamond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><rect x="10.3" y="1.8" width="3.4" height="3.4" transform="rotate(45 12 3.5)" fill="currentColor"/><rect x="18.8" y="10.3" width="3.4" height="3.4" transform="rotate(45 20.5 12)" fill="currentColor"/><rect x="1.8" y="10.3" width="3.4" height="3.4" transform="rotate(45 3.5 12)" fill="currentColor"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="12" height="16" rx="2" transform="rotate(-8 9 13)"/><rect x="9" y="3" width="12" height="16" rx="2"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 13v4M8 21h8M9.5 17h5"/></svg>',
   person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   bat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18.5 3.5 7 15" stroke-width="4.5"/><path d="M7 15l-2.5 2.5" stroke-width="2"/><circle cx="3.6" cy="18.4" r="1.6" fill="currentColor" stroke="none"/></svg>',
@@ -1088,6 +1090,7 @@ function railHtml() {
 
 const NAV = [
   { view: 'iqHome', label: 'Home', icon: 'home' },
+  { view: 'iqCards', label: 'Cards', icon: 'cards' },
   { view: 'iqRewards', label: 'Rewards', icon: 'trophy' },
   { view: 'iqMe', label: 'Profile', icon: 'person' },
   ...(PRACTICE_ENABLED ? [{ view: 'home', label: 'Practice', icon: 'bat' }] : []),
@@ -1118,7 +1121,7 @@ function shellHtml(mainHtml) {
       <nav class="sidebar" aria-label="Main">
         ${brandHtml()}
         ${NAV.map((item) => `
-          <button class="side-link ${navActive(item) ? 'side-link-active' : ''}" data-action="nav" data-value="${item.view}">${icon(item.icon)}<span>${escapeHtml(item.label)}</span></button>
+          <button class="side-link ${navActive(item) ? 'side-link-active' : ''}" data-action="nav" data-value="${item.view}">${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.view === 'iqCards' && n && hasNewCards() ? '<i class="tab-dot"></i>' : ''}</button>
         `).join('')}
         <div class="side-tag">Play. Learn.<br>Think. Improve.</div>
       </nav>
@@ -1126,7 +1129,7 @@ function shellHtml(mainHtml) {
       ${n ? `<aside class="rail">${railHtml()}</aside>` : ''}
       <nav class="tabbar" aria-label="Main">
         ${NAV.map((item) => `
-          <button class="tab ${navActive(item) ? 'tab-active' : ''}" data-action="nav" data-value="${item.view}">${icon(item.icon)}<span>${escapeHtml(item.label)}</span></button>
+          <button class="tab ${navActive(item) ? 'tab-active' : ''}" data-action="nav" data-value="${item.view}">${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.view === 'iqCards' && n && hasNewCards() ? '<i class="tab-dot"></i>' : ''}</button>
         `).join('')}
       </nav>
     </div>
@@ -1509,7 +1512,7 @@ async function finishIqLesson() {
     const newState = await saveState((fresh) => {
       before = normalizeIq(JSON.parse(JSON.stringify(fresh.gameIq || {})));
       const result = applyLesson(fresh.gameIq, payload, today);
-      fresh.gameIq = result.iq;
+      fresh.gameIq = awardGold(result.iq, payload.answers, today);
       xpEarned = result.xpEarned;
       return fresh;
     });
@@ -1529,7 +1532,7 @@ async function finishIqLesson() {
     iqLesson = null;
     busy = false;
     view = 'iqResult';
-    if (iqResult.rankUp || iqResult.newBadges.length) {
+    if (iqResult.rankUp || iqResult.newBadges.length || iqResult.newCards.length) {
       playSound('fanfare');
       speak([
         ...(iqResult.rankUp ? ['line:rankUp', `line:rank-${iqResult.rankUp}`] : []),
@@ -1716,7 +1719,7 @@ function renderIqLesson() {
 
 /** What this lesson unlocked: a new rank, and any badges that just turned on. */
 function milestones(before, after, today) {
-  if (!before) return { rankUp: null, newBadges: [] };
+  if (!before) return { rankUp: null, newBadges: [], newCards: [] };
   const n = (iq) => ({ iq, today, totals: masteryTotals(iq) });
   const was = rankFor(before.xp).rank.title;
   const now = rankFor(after.xp).rank.title;
@@ -1724,11 +1727,12 @@ function milestones(before, after, today) {
   return {
     rankUp: now !== was ? now : null,
     newBadges: badgeList(n(after)).filter((b) => b.earned && !had.has(b.title)),
+    newCards: cardUpgrades(before, after),
   };
 }
 
 function milestoneHtml(r) {
-  if (!r.rankUp && !r.newBadges?.length) return '';
+  if (!r.rankUp && !r.newBadges?.length && !r.newCards?.length) return '';
   const next = r.rankUp ? rankFor(iqState().xp).next : null;
   return `
     <div class="milestones">
@@ -1747,6 +1751,15 @@ function milestoneHtml(r) {
             <div class="small">${escapeHtml(b.blurb)}</div>
           </div>
         </div>`).join('')}
+      ${(r.newCards || []).map((c) => `
+        <button class="milestone milestone-card" data-action="nav" data-value="iqCards">
+          <div class="milestone-card-art">${cardFrontHtml(c, true)}</div>
+          <div>
+            <div class="milestone-kicker">${c.tier === 'holo' ? 'Holo card!' : c.tier === 'gold' ? 'Gold card!' : 'New card!'}</div>
+            <div class="milestone-title">${escapeHtml(c.name)}</div>
+            <div class="small">${c.tier === 'holo' ? 'You mastered every situation. Top card!' : c.tier === 'gold' ? `${GOLD_STREAK}-day streak. Tap to see it.` : 'Added to your collection. Tap to see it.'}</div>
+          </div>
+        </button>`).join('')}
     </div>`;
 }
 
@@ -1797,6 +1810,7 @@ function render() {
   else if (view === 'iqLesson') html = renderIqLesson();
   else if (view === 'iqResult') html = renderIqResult();
   else if (view === 'iqHome') html = shellHtml(renderIqHome());
+  else if (view === 'iqCards') html = shellHtml(renderIqCards());
   else if (view === 'iqRewards') html = shellHtml(renderIqRewards());
   else if (view === 'iqMe') html = shellHtml(renderIqMe());
   else if (view === 'onboarding') html = shellHtml(renderOnboarding());
@@ -1855,6 +1869,139 @@ function fieldContext() {
     onPick: (i) => handleAction('iq-pick', String(i)),
   };
 }
+
+
+// ---------- player cards ----------
+// One collectible card per character (js/cards.js). Tap a card to flip it; it tilts under
+// the finger or mouse, and gold and holo cards catch the light.
+
+const CARDS_SEEN_KEY = 'heads-up-cards-seen';
+
+function cardsSeen() {
+  try { return JSON.parse(localStorage.getItem(CARDS_SEEN_KEY) || '{}'); } catch { return {}; }
+}
+
+/** True when a card moved up a tier since he last opened the Cards tab (the tab dot). */
+function hasNewCards() {
+  const seen = cardsSeen();
+  return allCards(iqState()).some((c) => !c.starter && c.tier !== 'locked' && seen[c.id] !== c.tier);
+}
+
+function markCardsSeen() {
+  const seen = {};
+  for (const c of allCards(iqState())) if (c.tier !== 'locked') seen[c.id] = c.tier;
+  try { localStorage.setItem(CARDS_SEEN_KEY, JSON.stringify(seen)); } catch { /* private mode */ }
+}
+
+function cardFrontHtml(c, mini = false) {
+  const art = cardArt(c.id);
+  const locked = c.tier === 'locked';
+  const artHtml = art.scene && !locked
+    ? `<div class="pc-art" style="background-image:url(${art.scene})"></div>`
+    : `<div class="pc-art pc-art-pose"><img src="${locked ? cardArt(c.id).pose || `img/cards/${c.id}-pose.webp` : art.pose}" alt="" draggable="false"></div>`;
+  const serial = c.tier === 'holo' ? 'HOLO 1/1' : c.tier === 'gold' ? `#${String(c.no).padStart(2, '0')} GOLD` : `#${String(c.no).padStart(2, '0')}/08`;
+  return `
+    <div class="pc-card pc-${c.tier} ${mini ? 'pc-mini' : ''}" style="--uc:${c.color}">
+      ${artHtml}
+      <div class="pc-vname">${locked ? '' : escapeHtml(c.name)}</div>
+      <img class="pc-logo" src="img/logo.webp" alt="" draggable="false">
+      <div class="pc-ser">${locked ? '' : serial}</div>
+      <div class="pc-frame"></div>
+      ${locked ? `
+        <div class="pc-lock">
+          <div class="pc-lock-icon">${icon('lock') || '&#128274;'}</div>
+          <div class="pc-lock-bar"><i style="width:${Math.min(100, Math.round((c.learned / UNLOCK_AT) * 100))}%"></i></div>
+          <div class="pc-lock-text">${Math.min(c.learned, UNLOCK_AT)} of ${UNLOCK_AT} to unlock</div>
+        </div>` : `<div class="pc-meter"><i style="width:${Math.round(c.progress * 100)}%"></i></div>`}
+      <div class="pc-bar">
+        <div><div class="pc-nm">${locked ? '???' : escapeHtml(c.name)}</div><div class="pc-ps">${escapeHtml(c.tier === 'holo' ? 'Mastered' : c.sub)}</div></div>
+        ${locked ? '' : `<div class="pc-iq"><div class="pc-iq-v">${c.iq}</div><div class="pc-iq-l">IQ</div></div>`}
+      </div>
+    </div>`;
+}
+
+function cardBackHtml(c) {
+  const tiers = [
+    { key: 'base', label: c.starter ? 'Starter' : `Base: learn ${UNLOCK_AT}`, on: c.tier !== 'locked' },
+    { key: 'gold', label: `Gold: ${GOLD_STREAK}-day streak`, on: c.tier === 'gold' || c.tier === 'holo' },
+    { key: 'holo', label: 'Holo: master it', on: c.tier === 'holo' },
+  ];
+  return `
+    <div class="pc-back" style="--uc:${c.color}">
+      <div class="pc-frame"></div>
+      <div class="pc-bnum">No. ${String(c.no).padStart(2, '0')}</div>
+      <div class="pc-bh"><img src="${cardFace(c.id)}" alt="" draggable="false"><div><div class="pc-bn">${escapeHtml(c.name)}</div><div class="pc-bu">${escapeHtml(c.sub)}</div></div></div>
+      <div class="pc-bigiq"><div class="pc-bigiq-v">${c.iq}</div><div class="pc-bigiq-l">Baseball IQ</div></div>
+      <div class="pc-bmeter"><i style="width:${Math.round(c.progress * 100)}%"></i></div>
+      <div class="pc-stats">
+        <div><b>${c.total}</b><span>Situations</span></div>
+        <div><b>${c.learned}</b><span>Learned</span></div>
+        <div><b>${c.mastered}</b><span>Mastered</span></div>
+      </div>
+      <div class="pc-scout"><b>Scouting report:</b> ${escapeHtml(c.scout)}</div>
+      <div class="pc-tiers">${tiers.map((t) => `<div class="${t.on ? 'on' : ''}">${escapeHtml(t.label)}</div>`).join('')}</div>
+    </div>`;
+}
+
+function renderIqCards() {
+  const cards = allCards(iqState());
+  const owned = cards.filter((c) => c.tier !== 'locked').length;
+  const gold = cards.filter((c) => c.tier === 'gold').length;
+  const holo = cards.filter((c) => c.tier === 'holo').length;
+  markCardsSeen();
+  return `
+    <div class="page-head">
+      <div>
+        <h1 class="h1">My Cards</h1>
+        <p class="body">Learn ${UNLOCK_AT} of a player's situations to unlock his card. Play his cards on a ${GOLD_STREAK}-day streak for gold. Master all of them for holo, the top card.</p>
+      </div>
+    </div>
+    <div class="pc-summary"><span><b>${owned}</b> of ${cards.length} collected</span><span class="pc-sum-gold"><b>${gold}</b> gold</span><span class="pc-sum-holo"><b>${holo}</b> holo</span></div>
+    <div class="pc-grid">
+      ${cards.map((c) => `
+        <div class="pc-flip ${c.tier === 'locked' ? 'pc-flip-locked' : ''}" ${c.tier === 'locked' ? '' : 'tabindex="0" aria-label="Flip the card"'}>
+          <div class="pc-tilt"><div class="pc-inner">
+            ${cardFrontHtml(c)}
+            ${c.tier === 'locked' ? '' : cardBackHtml(c)}
+          </div></div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// Flip on tap, tilt under the finger or mouse (the listener sits on the card's steady
+// wrapper, not the moving card, so the tilt doesn't flicker).
+root.addEventListener('click', (e) => {
+  const flip = e.target.closest('.pc-flip');
+  if (flip && !flip.classList.contains('pc-flip-locked')) flip.classList.toggle('pc-flipped');
+});
+let tiltFrame = 0;
+let tiltEvent = null;
+root.addEventListener('pointermove', (e) => {
+  const flip = e.target.closest?.('.pc-flip');
+  if (!flip) return;
+  tiltEvent = { flip, x: e.clientX, y: e.clientY };
+  if (tiltFrame) return;
+  tiltFrame = requestAnimationFrame(() => {
+    tiltFrame = 0;
+    const { flip: f, x, y } = tiltEvent;
+    const r = f.getBoundingClientRect();
+    const px = (x - r.left) / r.width;
+    const py = (y - r.top) / r.height;
+    f.style.setProperty('--mx', `${px * 100}%`);
+    f.style.setProperty('--my', `${py * 100}%`);
+    f.style.setProperty('--ry', `${(px - 0.5) * 16}deg`);
+    f.style.setProperty('--rx', `${(0.5 - py) * 16}deg`);
+  });
+});
+root.addEventListener('pointerout', (e) => {
+  const flip = e.target.closest?.('.pc-flip');
+  if (!flip || flip.contains(e.relatedTarget)) return;
+  flip.style.setProperty('--rx', '0deg');
+  flip.style.setProperty('--ry', '0deg');
+  flip.style.setProperty('--mx', '50%');
+  flip.style.setProperty('--my', '50%');
+});
 
 // ---------- action dispatch ----------
 
