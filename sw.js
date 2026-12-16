@@ -1,4 +1,4 @@
-var CACHE_NAME = 'heads-up-cache-v21';
+var CACHE_NAME = 'heads-up-cache-v22';
 var NETWORK_FIRST_FILES = ['./', './index.html', './css/style.css', './js/app.js', './js/state.js', './js/gist.js', './js/data.js', './js/iq.js', './js/iq-content.js', './js/iq-plays.js', './js/field.js', './js/voice.js', './js/voice-manifest.js', './js/cast.js', './manifest.json'];
 
 var SHELL_FILES = NETWORK_FIRST_FILES.concat([
@@ -17,10 +17,10 @@ var SHELL_FILES = NETWORK_FIRST_FILES.concat([
   './img/skip/head-determined.webp',
   './img/skip/head-thinking.webp',
   './img/skip/head-mini.webp',
-  './img/cast/waffles/head-talk.webp',
-  './img/cast/waffles/head-right.webp',
-  './img/cast/waffles/head-laugh.webp',
-  './img/cast/waffles/head-oops.webp',
+  './img/cast/moonshot/head-talk.webp',
+  './img/cast/moonshot/head-right.webp',
+  './img/cast/moonshot/head-laugh.webp',
+  './img/cast/moonshot/head-oops.webp',
   './img/cast/rally/head-talk.webp',
   './img/cast/rally/head-right.webp',
   './img/cast/rally/head-laugh.webp',

@@ -3,7 +3,7 @@
 ChatGPT redraws each face at its own zoom and position. This finds the navy helmet in each
 image, scales and moves every face so its helmet's height and top-left corner match the talking head's helmet exactly,
 and puts them all on the same canvas (with room for extras like a thumbs-up).
-    .venv/bin/python tools/align_heads.py waffles
+    .venv/bin/python tools/align_heads.py moonshot
     .venv/bin/python tools/align_heads.py rally --anchor fur
 --anchor fur lines faces up from the top of the cap to the bottom of the red fur instead of by the
 navy cap: use it when tears, sweat drops or dark outlines read as navy and throw the helmet box off (Rally).
