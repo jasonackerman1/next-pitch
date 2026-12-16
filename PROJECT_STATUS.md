@@ -1,6 +1,6 @@
 # Heads Up (formerly Next Pitch) — Project Status
 
-## Rotating cast: Waffles, Rally, Moss and Frank live (2026-11-30)
+## Rotating cast: Waffles, Rally, Moss, Frank and Pop live (Pop added 2026-12-16)
 
 Owen loves Duolingo's variety of characters and voices, so each unit gets its own character who reads its cards, reacts to the answer and explains it. Skip stays the host (home, results, rank-ups) and reads any unit without a character. Voices change between cards, never mid-card.
 
@@ -11,8 +11,9 @@ Owen loves Duolingo's variety of characters and voices, so each unit gets its ow
 - **Adding the next character:** art → `align_heads.py` → `process_art.py` → entry in `CAST` + units in `UNIT_SPEAKER` → `make_voice.py` → add the 4 webp to `sw.js`. Voice samples for picking go in `_brand/voice-samples/<id>/`.
 - **Glove characters dropped (2026-11-30):** Scoop and Hops didn't work as characters (a glove has no good spot for a face). Replaced by Stretch (model approved: eyes peek through the pretzel's openings, tilted H cap, uniform, first baseman's mitt) and Pop (chosen, not drawn yet). Prompts in `_brand/CAST_ART_REQUEST.md`.
 - **New cast direction (2026-12-01): 4 mascots + 4 ballpark foods, all full-body except Skip.** Only Skip keeps an object head on a player's body; the rest were reading as "Skip with a different head." Mascots, each inspired by a famous one and drawn as our own: Skip (Mr. Met), Rally (Phillie Phanatic), Moss (Wally the Green Monster), and new **Moonshot**, a purple T-Rex slugger (Dinger; name is a placeholder). Ballpark foods, whole body = the food with rubber-hose arms and legs like Frank: Frank, **Stretch** (now a thick pretzel rod, first baseman's stretch pose), **Pop** (the bucket is his body), **Sunny** (the whole seed is her body; no glove, taps her temple). **Moonshot replaces Waffles** on Count Smarts and Hitter's IQ and keeps Roger's voice, so no clips change (clip names hash text + voice settings, not the character). Models are in `_brand/art/cast/` (`moonshot-model.png`, `*-model-v2.png`; v1 object-head versions kept), lineup image `lineup-2026-12-01-v2.png`. Nothing in the app has changed yet.
-- **Next:** Owen reviews the 8-character lineup. Then rename the v2 models to `*-model.png`, make faces and poses (Pop first; Stretch's narrow face may need a `ZOOM` like Frank), swap Waffles for Moonshot in `js/cast.js`, wire Stretch (u4), Pop (u5, u6), Sunny (u1, u10). Poses are made (Moss's: leaping to rob a home run) but not shown in the app yet. Later: player cards from the poses, Moss cameos, more First Base content, a whole-team version (position packs: first base, catcher, pitcher).
-- `sw.js` cache v20.
+- **Owen approved all 8 (2026-12-16).** The full-body models are now `pop-model.png`, `sunny-model.png`, `stretch-model.png` (old object-head versions kept as `-v1`).
+- **Pop live (2026-12-16):** reads Up the Middle (u5) and Around the Diamond (u6) in Brian's voice (+12%, +10Hz). His "head" is the whole bucket with no arms or legs, like Frank's. Aligned with `--anchor fur` (the red stripes), `ZOOM` 1.1 in `tools/process_art.py`. Voice samples in `_brand/voice-samples/pop/`. `sw.js` cache v21.
+- **Next:** Moonshot's four faces (prompts in `_brand/CAST_ART_REQUEST.md`), then swap Waffles for Moonshot in `js/cast.js` (keeps Roger's voice, so no clips change). Then Stretch (u4; pick a voice other than Brian: Eric or Liam) and Sunny (u1, u10; a woman's voice). Poses are made but not shown in the app yet. Later: player cards from the poses, Moss cameos, more First Base content, a whole-team version (position packs).
 
 ## Hitter's IQ unit + coach review spreadsheet (2026-11-06)
 
