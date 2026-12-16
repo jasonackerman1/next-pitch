@@ -1,4 +1,4 @@
-var CACHE_NAME = 'heads-up-cache-v22';
+var CACHE_NAME = 'heads-up-cache-v23';
 var NETWORK_FIRST_FILES = ['./', './index.html', './css/style.css', './js/app.js', './js/state.js', './js/gist.js', './js/data.js', './js/iq.js', './js/iq-content.js', './js/iq-plays.js', './js/field.js', './js/voice.js', './js/voice-manifest.js', './js/cast.js', './manifest.json'];
 
 var SHELL_FILES = NETWORK_FIRST_FILES.concat([
@@ -37,6 +37,10 @@ var SHELL_FILES = NETWORK_FIRST_FILES.concat([
   './img/cast/pop/head-right.webp',
   './img/cast/pop/head-laugh.webp',
   './img/cast/pop/head-oops.webp',
+  './img/cast/stretch/head-talk.webp',
+  './img/cast/stretch/head-right.webp',
+  './img/cast/stretch/head-laugh.webp',
+  './img/cast/stretch/head-oops.webp',
   './img/skip/pose-batting.webp',
   './img/skip/pose-coaching.webp',
   './img/skip/pose-fielding.webp',

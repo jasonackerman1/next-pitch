@@ -1,6 +1,6 @@
 # Heads Up (formerly Next Pitch) — Project Status
 
-## Rotating cast: Moonshot, Rally, Moss, Frank and Pop live (2026-12-16)
+## Rotating cast: Moonshot, Rally, Moss, Frank, Pop and Stretch live (2026-12-16)
 
 Owen loves Duolingo's variety of characters and voices, so each unit gets its own character who reads its cards, reacts to the answer and explains it. Skip stays the host (home, results, rank-ups) and reads any unit without a character. Voices change between cards, never mid-card.
 
@@ -14,7 +14,8 @@ Owen loves Duolingo's variety of characters and voices, so each unit gets its ow
 - **Owen approved all 8 (2026-12-16).** The full-body models are now `pop-model.png`, `sunny-model.png`, `stretch-model.png` (old object-head versions kept as `-v1`).
 - **Pop live (2026-12-16):** reads Up the Middle (u5) and Around the Diamond (u6) in Brian's voice (+12%, +10Hz). His "head" is the whole bucket with no arms or legs, like Frank's. Aligned with `--anchor fur` (the red stripes), `ZOOM` 1.1 in `tools/process_art.py`. Voice samples in `_brand/voice-samples/pop/`. `sw.js` cache v21.
 - **Moonshot live, Waffles retired (2026-12-16):** Moonshot (purple T-Rex slugger) reads Count Smarts (u2) and Hitter's IQ (u11) in Roger's voice (+8%), the same settings as Waffles, so 0 clips were re-recorded (clip names hash text + voice settings, not the character). Head cut at the neck like Rally/Moss, default navy-helmet anchor, no zoom. Waffles' face images were removed from `img/cast/` (still in git history). `sw.js` cache v22.
-- **Next:** Stretch (u4, First Base): faces (prompts in `_brand/CAST_ART_REQUEST.md`; whole pretzel rod without arms/legs, likely needs a `ZOOM` like Frank) and a voice (samples in `_brand/voice-samples/stretch/`; not Brian, Pop has him). Then Sunny (u1, u10; a woman's voice). Poses are made but not shown in the app yet. Later: player cards from the poses, Moss cameos, more First Base content, a whole-team version (position packs).
+- **Stretch live (2026-12-16):** reads First Base (u4) in Connor's voice (`en-IE-ConnorNeural`, +6%), picked because six American men were already in the cast. His face is a head-and-shoulders crop of the rod (the full rod was too tall for the square). Cap buttons were shrunk on his model and faces (ChatGPT tends to draw them huge; ask for "a tiny red button" up front). Aligned with the new `--anchor crust` (top of cap to bottom of the pretzel crust), since tear and sweat drops read as navy. `ZOOM` 1.1. `sw.js` cache v23.
+- **Next:** Sunny (u1 Awareness, u10 Reset): faces (prompts in `_brand/CAST_ART_REQUEST.md`) and a woman's voice (samples in `_brand/voice-samples/sunny/`). Poses are made but not shown in the app yet. Later: player cards from the poses, Moss cameos, more First Base content, a whole-team version (position packs).
 
 ## Hitter's IQ unit + coach review spreadsheet (2026-11-06)
 

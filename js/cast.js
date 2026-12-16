@@ -12,6 +12,7 @@ export const CAST = {
   frank: { name: 'Frank', voice: 'en-US-SteffanNeural', rate: '+0%', pitch: '+0Hz' },
   moss: { name: 'Moss', voice: 'en-US-ChristopherNeural', rate: '-6%', pitch: '-12Hz' },
   pop: { name: 'Pop', voice: 'en-US-BrianNeural', rate: '+12%', pitch: '+10Hz' },
+  stretch: { name: 'Stretch', voice: 'en-IE-ConnorNeural', rate: '+6%', pitch: '+0Hz' },
 };
 
 /** Unit id → character id. Units not listed are Skip's. */
@@ -24,6 +25,7 @@ export const UNIT_SPEAKER = {
   u9: 'frank', // Know the Rules
   u5: 'pop', // Up the Middle
   u6: 'pop', // Around the Diamond
+  u4: 'stretch', // First Base
 };
 
 /** Shared lines a character says during a card, so each one records its own copy. */
