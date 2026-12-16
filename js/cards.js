@@ -23,7 +23,7 @@ const IQ_MAX = 150;
 
 /** Characters whose full stadium scene is drawn (img/cards/<id>.webp). The rest show their
  *  pose on the chrome card until their scene is added. */
-export const HAS_SCENE = new Set(['rally']);
+export const HAS_SCENE = new Set(['rally', 'skip', 'sunny', 'bomber', 'moss', 'stretch', 'pop', 'frank']);
 
 // Card order, numbers, colors and the back-of-card scouting report.
 // Scouting reports approved by Jay (2026-12-16).

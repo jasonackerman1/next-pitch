@@ -67,7 +67,9 @@ CARD_STANDINS = {
 }
 for who, src in CARD_STANDINS.items():
     save(Image.open(SRC / 'cast' / f'{src}.png'), ROOT / 'img/cards' / f'{who}-pose.png', height=560, trim=True)
-    scene = SRC / 'cast' / f'{who}-card.png'
+for who in [*CARD_STANDINS, 'skip']:
+    # Skip's art lives in _brand/art/, the cast's in _brand/art/cast/.
+    scene = SRC / 'skip-card.png' if who == 'skip' else SRC / 'cast' / f'{who}-card.png'
     if scene.exists():
         img = Image.open(scene).convert('RGB')
         img = img.resize((520, round(img.height * 520 / img.width)), Image.LANCZOS)
