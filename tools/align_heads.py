@@ -9,6 +9,7 @@ and puts them all on the same canvas (with room for extras like a thumbs-up).
 navy cap: use it when tears, sweat drops or dark outlines read as navy and throw the helmet box off (Rally).
 --anchor green does the same from the top to the bottom of the green fur (Moss).
 --anchor crust: top of the cap to the bottom of the pretzel crust (Stretch).
+--anchor seed: top of the cap to the bottom of the cream shell stripes (Sunny).
 Reads _brand/art/cast/<name>-head-*.png, writes _brand/art/cast/aligned/<name>-head-*.png.
 """
 import glob
@@ -88,7 +89,23 @@ def crust_box(im):
     return min(xs), top, max(xs), max(ys)
 
 
-ANCHORS = {'helmet': helmet_box, 'fur': fur_box, 'green': green_box, 'crust': crust_box}
+def seed_box(im):
+    """Top of the cap down to the bottom of the cream shell stripes (Sunny). Her tears and
+    sweat drops read as navy; white gloves are skipped (cream has much less blue than red)."""
+    w, h = im.size
+    px = im.load()
+    top = im.getchannel('A').getbbox()[1]
+    xs, ys = [], []
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            r, g, b, a = px[x, y]
+            if a > 200 and r > 200 and g > 170 and b < r - 35:  # cream stripes
+                xs.append(x)
+                ys.append(y)
+    return min(xs), top, max(xs), max(ys)
+
+
+ANCHORS = {'helmet': helmet_box, 'fur': fur_box, 'green': green_box, 'crust': crust_box, 'seed': seed_box}
 
 
 def main():

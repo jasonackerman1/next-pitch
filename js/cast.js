@@ -13,6 +13,7 @@ export const CAST = {
   moss: { name: 'Moss', voice: 'en-US-ChristopherNeural', rate: '-6%', pitch: '-12Hz' },
   pop: { name: 'Pop', voice: 'en-US-BrianNeural', rate: '+12%', pitch: '+10Hz' },
   stretch: { name: 'Stretch', voice: 'en-IE-ConnorNeural', rate: '+6%', pitch: '+0Hz' },
+  sunny: { name: 'Sunny', voice: 'en-US-AvaNeural', rate: '+0%', pitch: '+0Hz' },
 };
 
 /** Unit id → character id. Units not listed are Skip's. */
@@ -26,6 +27,8 @@ export const UNIT_SPEAKER = {
   u5: 'pop', // Up the Middle
   u6: 'pop', // Around the Diamond
   u4: 'stretch', // First Base
+  u1: 'sunny', // Awareness
+  u10: 'sunny', // Reset
 };
 
 /** Shared lines a character says during a card, so each one records its own copy. */
