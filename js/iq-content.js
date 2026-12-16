@@ -1682,6 +1682,159 @@ export const IQ_UNITS = [
           },
         ],
       },
+      {
+        id: 'u4-short-hop',
+        title: 'Pick the short hop',
+        source: 'fundamental',
+        why: "A throw in the dirt is easiest to catch right where it bounces. Glove low, fingers pointing at the dirt, reach out and scoop it on the short hop. Don't back up and let it take a big, tricky bounce.",
+        variants: [
+          {
+            sit: { outs: 1, runners: [], you: '1B' },
+            prompt: "The throw from short is going to bounce right in front of the bag. What do you do?",
+            choices: ['Reach out and scoop it right where it bounces', 'Back up and let it bounce to you', 'Step off the bag and wait for it', 'Pull your glove away so it doesn\'t hit you'],
+          },
+          {
+            prompt: 'True or false: On a throw in the dirt, your glove fingers should point down at the ground.',
+            tf: true,
+          },
+          {
+            sit: { outs: 0, runners: [], you: '1B' },
+            prompt: "A low throw is coming from third and the batter is almost there. Glove up or glove down?",
+            choices: ['Glove down, fingers at the dirt, scoop up through the ball', 'Glove up, fingers at the sky', 'Turn the glove sideways and swat at it', 'Catch it with your bare hand'],
+          },
+        ],
+      },
+      {
+        id: 'u4-unassisted',
+        title: 'Take it yourself',
+        source: 'fundamental',
+        why: "If a ground ball takes you right next to the bag, just step on it yourself. No toss needed. Yell \"I got it!\" so the pitcher running over knows to peel off.",
+        variants: [
+          {
+            sit: { outs: 0, runners: [], you: '1B' },
+            prompt: 'Ground ball right at you, two steps from the bag. What\'s the play?',
+            choices: ['Field it and step on the bag yourself', 'Toss it to the pitcher covering', 'Throw to second', 'Wait for the runner to stop'],
+          },
+          {
+            sit: { outs: 1, runners: [], you: '1B' },
+            prompt: 'You field a grounder close to the bag and the pitcher is racing over to cover. What do you tell him?',
+            choices: ['"I got it!" Wave him off and take the bag yourself', 'Nothing, toss it to him anyway', '"Your ball!"', 'Throw it home'],
+          },
+          {
+            prompt: 'True or false: Even when the ball is hit right next to the bag, the first baseman should always toss it to the pitcher.',
+            tf: false,
+          },
+        ],
+      },
+      {
+        id: 'u4-3-6-3',
+        title: 'Start the 3-6-3 double play',
+        source: 'fundamental',
+        coachCheck: 'Confirm he starts the 3-6-3 by throwing to second first (not stepping on first first).',
+        why: "Runner on first, fewer than two outs, ground ball to you away from the bag: throw to the shortstop covering second for the lead out, then sprint back to first for his return throw. If you step on first first, the force at second is gone and he'd have to tag the runner.",
+        variants: [
+          {
+            sit: { outs: 0, runners: [1], you: '1B' },
+            prompt: 'Runner on first, nobody out. Hard grounder to you, away from the bag. Where\'s your first throw?',
+            choices: ['To the shortstop covering second, then hustle back to first', 'Step on first, then throw to second', 'Hold the ball', 'Throw home'],
+          },
+          {
+            sit: { outs: 1, runners: [1], you: '1B' },
+            prompt: 'You threw to second to start the double play. What do you do next?',
+            choices: ['Sprint back to first and give the shortstop a target', 'Watch the play at second', 'Stay where you fielded it', 'Run to back up the shortstop'],
+          },
+          {
+            sit: { outs: 0, runners: [1], you: '1B' },
+            prompt: 'Runner on first, nobody out, grounder to you away from the bag. Drag the ball to your first throw.',
+            ask: {
+              drag: 'ball',
+              from: 'YOU',
+              setup: [
+                [
+                  { ball: 'B', to: 'hole12', roll: true },
+                  { field: 'YOU', to: 'hole12' },
+                  { field: 'SS', to: 'b2' },
+                  { run: 'R1', to: 'half12' },
+                  { run: 'B', to: { x: 112, y: 128 } },
+                ],
+              ],
+            },
+            targets: [
+              { at: 'b2', label: 'Second base, to the shortstop' },
+              { at: 'b1', label: 'First base' },
+              { at: 'home', label: 'Home plate' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'u4-pop-priority',
+        title: 'Pop-up priority',
+        source: 'fundamental',
+        why: "On pop-ups, the player running IN has the easier catch, so the second baseman and right fielder have priority over you when they call it. Near the fence or the first-base dugout, it's yours: find the fence with your hand, then make the catch. Call it loud: \"I got it! I got it! I got it!\"",
+        variants: [
+          {
+            sit: { outs: 1, runners: [], you: '1B' },
+            prompt: 'Pop-up into shallow right. You\'re drifting back, the right fielder is running in, and he calls it. What do you do?',
+            choices: ['Peel off and let him take it, he\'s coming in', 'Keep going, it\'s your ball', 'Both of you go for it', 'Yell "I got it" louder than him'],
+          },
+          {
+            sit: { outs: 0, runners: [], you: '1B' },
+            prompt: 'A foul pop drifts toward the first-base dugout. Who takes it, and how?',
+            choices: ['You do: find the fence with your hand, then catch it', 'The catcher, always', 'The right fielder', 'Nobody, let it drop'],
+          },
+          {
+            prompt: 'True or false: When you call a pop-up, yell "I got it!" more than once, loud.',
+            tf: true,
+          },
+        ],
+      },
+      {
+        id: 'u4-trail',
+        title: 'Watch the turn at first',
+        source: 'fundamental',
+        coachCheck: 'Confirm his team wants the first baseman back at the bag (behind the runner) on singles.',
+        why: "On a base hit, watch the batter touch first. Then get back to the bag behind him. If he takes too big a turn, an outfielder can throw behind him and you'll be there to tag him.",
+        variants: [
+          {
+            sit: { outs: 0, runners: [], you: '1B' },
+            prompt: 'Single to left, nobody on. The batter rounds first. What\'s your job?',
+            choices: ['Watch him touch the bag, then get behind him at first for a throw', 'Run out toward left field', 'Go cover home', 'Nothing, the play is over'],
+          },
+          {
+            prompt: 'True or false: On a base hit, the first baseman watches to make sure the batter touches first base.',
+            tf: true,
+          },
+          {
+            sit: { outs: 1, runners: [], you: '1B' },
+            prompt: 'Single to right. The batter takes a big, wide turn at first. Where do you go?',
+            choices: ['Back to the bag behind him, ready if the right fielder throws behind him', 'Out to right field to help', 'Over to cover second', 'To the mound'],
+          },
+        ],
+      },
+      {
+        id: 'u4-runner-third',
+        title: 'Runner on third, grounder to you',
+        source: 'fundamental',
+        why: "With a runner on third and fewer than two outs, look him back to third before you take the out at first. If the infield is IN to stop the run and he breaks for home, throw home. With two outs, forget him: the out at first ends the inning.",
+        variants: [
+          {
+            sit: { outs: 1, runners: [3], you: '1B' },
+            prompt: 'Runner on third, one out, infield back. Grounder to you near the bag. What do you do?',
+            choices: ['Look the runner back to third, then step on first', 'Throw home no matter what', 'Throw to second', 'Hold the ball until he scores'],
+          },
+          {
+            sit: { outs: 2, runners: [3], you: '1B' },
+            prompt: 'Runner on third, two outs. Grounder to you. Where\'s the play?',
+            choices: ['Take the out at first, it ends the inning', 'Throw home', 'Look the runner back for a long time first', 'Throw to third'],
+          },
+          {
+            sit: { outs: 0, runners: [3], you: '1B' },
+            prompt: 'Runner on third, nobody out, and the infield is playing in to stop the run. Grounder to you, and the runner breaks for home. Where\'s the throw?',
+            choices: ['Home, to cut off the run', 'First base', 'Second base', 'Hold it'],
+          },
+        ],
+      },
     ],
   },
   {
@@ -3515,7 +3668,133 @@ export const IQ_UNITS = [
       },
     ],
   },
-  { id: 'u10', title: 'Reset', subtitle: 'The mental game', concepts: [] },
+  {
+    id: 'u10',
+    title: 'Reset',
+    subtitle: 'The mental game',
+    concepts: [
+      {
+        id: 'u10-next-pitch',
+        title: 'Next pitch',
+        source: 'fundamental',
+        why: "Everybody makes errors, even big leaguers. The play you just messed up is over, and you can't change it. The only play that matters now is the next one, so flush it and get ready.",
+        variants: [
+          {
+            prompt: 'You just booted a ground ball. The next batter is stepping in. What\'s the best thing to think?',
+            choices: ['"Next pitch. Hit it to me again."', '"I hope they don\'t hit it to me."', '"Everyone saw that."', '"I\'m having a bad game."'],
+          },
+          {
+            prompt: 'True or false: Thinking about your last error helps you make the next play.',
+            tf: false,
+          },
+          {
+            prompt: 'Some players have a quick move to "flush" a mistake, like wiping the dirt off their pants or tapping their glove. Why does that help?',
+            choices: ['It\'s a signal to your brain: that play is over, now get ready', 'It makes the error not count', 'It makes the umpire forget', 'It doesn\'t help at all'],
+          },
+        ],
+      },
+      {
+        id: 'u10-breathe',
+        title: 'Breathe before you step in',
+        source: 'fundamental',
+        why: "When you're nervous, your heart races and the game feels fast. One slow breath, in through your nose and out through your mouth, slows everything down so you can see the ball and think clearly.",
+        variants: [
+          {
+            prompt: 'Your heart is pounding before a big at-bat. What\'s a quick way to calm down?',
+            choices: ['Take one slow, deep breath before you step in', 'Swing as hard as you can at the first pitch', 'Look at the crowd', 'Hold your breath the whole at-bat'],
+          },
+          {
+            prompt: 'True or false: A slow, deep breath can help you calm down and focus.',
+            tf: true,
+          },
+          {
+            prompt: 'When is a good time to take your reset breath?',
+            choices: ['Between pitches, before you step back in or get set', 'While the pitch is coming', 'Only after the game', 'Never, breathing is automatic'],
+          },
+        ],
+      },
+      {
+        id: 'u10-controllables',
+        title: 'Control what you can control',
+        source: 'fundamental',
+        why: "You can't control the umpire's call, the weather or the other team. You CAN control your effort, your attitude and your focus. Put your energy there.",
+        variants: [
+          {
+            prompt: 'Which of these can you control?',
+            choices: ['Your effort and attitude', 'The umpire\'s strike zone', 'The score', 'How good the pitcher is'],
+          },
+          {
+            prompt: 'The umpire calls strike three on a pitch you thought was low. What do you do?',
+            choices: ['Walk back calmly and get ready for your next chance', 'Argue with the umpire', 'Throw your helmet', 'Sulk on the bench'],
+          },
+          {
+            prompt: 'True or false: Getting upset about an umpire\'s call usually helps your next at-bat.',
+            tf: false,
+          },
+        ],
+      },
+      {
+        id: 'u10-strikeout',
+        title: 'After a strikeout',
+        source: 'fundamental',
+        why: "Strikeouts happen to every hitter. Walk back with your head up, take a breath, and think about what the pitcher threw you, so you're ready next time. Then cheer for the next batter.",
+        variants: [
+          {
+            prompt: 'You just struck out. What\'s the most helpful thing to do on the walk back?',
+            choices: ['Think about what the pitcher threw you, so you\'re ready next time', 'Kick the dirt', 'Decide you\'re a bad hitter', 'Ignore the game until your next at-bat'],
+          },
+          {
+            prompt: 'True or false: Even great hitters strike out a lot.',
+            tf: true,
+          },
+          {
+            prompt: 'After you strike out, what should you do once you\'re back in the dugout?',
+            choices: ['Cheer for the next batter and tell him what the pitcher is throwing', 'Sit at the end of the bench alone', 'Complain about the pitch', 'Take your gear off and quit for the day'],
+          },
+        ],
+      },
+      {
+        id: 'u10-big-moment',
+        title: 'Big-moment nerves',
+        source: 'fundamental',
+        why: "Feeling nervous in a big moment means you care, and every good player feels it. Have a simple plan for this exact pitch, take your breath, and trust all the practice you've done.",
+        variants: [
+          {
+            prompt: 'Bases loaded, two outs, last inning, and you\'re up. You feel nervous. What does that mean?',
+            choices: ['It means you care, and that\'s normal', 'It means you\'re going to strike out', 'It means you should ask to sit out', 'It means you\'re not ready'],
+          },
+          {
+            prompt: 'What\'s the best plan for a big at-bat?',
+            choices: ['Keep it simple: look for a good pitch and put a good swing on it', 'Try to hit a home run no matter what', 'Close your eyes and swing', 'Never swing, hope for a walk'],
+          },
+          {
+            prompt: 'True or false: Feeling nervous before a big moment means something is wrong with you.',
+            tf: false,
+          },
+        ],
+      },
+      {
+        id: 'u10-teammate',
+        title: 'Pick up your teammate',
+        source: 'fundamental',
+        why: "When a teammate makes a mistake, he already feels bad. A quick \"You'll get the next one!\" helps him reset, and a team that picks each other up plays better.",
+        variants: [
+          {
+            prompt: 'Your shortstop just made an error and he\'s staring at the ground. What do you do?',
+            choices: ['Tell him "Shake it off, you\'ll get the next one!"', 'Say nothing and look away', 'Tell him he cost you the game', 'Roll your eyes'],
+          },
+          {
+            prompt: 'True or false: Cheering up a teammate after a mistake helps the whole team.',
+            tf: true,
+          },
+          {
+            prompt: 'You made an error and a teammate says "Next one!" What\'s the best way to answer?',
+            choices: ['Nod, take a breath, and get ready for the next play', 'Ignore him', 'Argue that it wasn\'t your fault', 'Ask the coach to take you out'],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 // The reward ladder. Jay decides the real rewards and requirements — edit freely.

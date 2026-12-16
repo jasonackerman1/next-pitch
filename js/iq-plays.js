@@ -612,6 +612,96 @@ export const PLAYS = {
     [{ out: 'B' }],
   ],
 
+  // u4-short-hop — Pick the short hop
+  'u4-short-hop:0': [
+    [{ ball: 'home', to: 'SS', roll: true }, { field: 'YOU', to: 'b1', ms: 600 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ ball: 'SS', to: { x: 137, y: 107 } }, { field: 'YOU', to: { x: 139, y: 104 }, ms: 350 }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }, { say: 'Scooped it on the short hop!', who: 'YOU' }],
+  ],
+  'u4-short-hop:2': [
+    [{ ball: 'home', to: '3B', roll: true }, { field: 'YOU', to: 'b1', ms: 600 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ say: 'Glove down!', who: 'YOU' }],
+    [{ ball: '3B', to: { x: 137, y: 107 } }, { field: 'YOU', to: { x: 139, y: 104 }, ms: 350 }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }],
+  ],
+
+  // u4-unassisted — Take it yourself
+  'u4-unassisted:0': [
+    [{ ball: 'home', to: { x: 138, y: 96 }, roll: true }, { field: 'YOU', to: { x: 138, y: 96 }, ms: 500 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ field: 'YOU', to: 'b1', ms: 500 }, { run: 'B', to: 1, ms: 800 }],
+    [{ out: 'B' }, { say: 'Got the bag myself!', who: 'YOU' }],
+  ],
+  'u4-unassisted:1': [
+    [{ ball: 'home', to: { x: 138, y: 96 }, roll: true }, { field: 'YOU', to: { x: 138, y: 96 }, ms: 500 }, { field: 'P', to: { x: 128, y: 110 }, ms: 600 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ say: 'I got it! I got it!', who: 'YOU' }],
+    [{ field: 'YOU', to: 'b1', ms: 500 }, { field: 'P', to: { x: 122, y: 114 }, ms: 500 }, { run: 'B', to: 1, ms: 800 }],
+    [{ out: 'B' }],
+  ],
+
+  // u4-3-6-3 — Start the 3-6-3 double play
+  'u4-3-6-3:0': [
+    [{ ball: 'home', to: 'hole12', roll: true }, { field: 'YOU', to: 'hole12', ms: 600 }, { field: 'SS', to: 'b2', ms: 700 }, { run: 'R1', to: 'half12', ms: 800 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ ball: 'YOU', to: 'b2' }, { run: 'R1', to: 2, ms: 600 }, { field: 'YOU', to: 'b1', ms: 600 }],
+    [{ out: 'R1' }, { ball: 'SS', to: 'b1' }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }, { say: 'Two!', who: 'YOU' }],
+  ],
+  'u4-3-6-3:1': [
+    [{ ball: 'home', to: 'hole12', roll: true }, { field: 'YOU', to: 'hole12', ms: 600 }, { field: 'SS', to: 'b2', ms: 700 }, { run: 'R1', to: 'half12', ms: 800 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ ball: 'YOU', to: 'b2' }, { run: 'R1', to: 2, ms: 600 }],
+    [{ out: 'R1' }, { field: 'YOU', to: 'b1', ms: 500 }, { say: 'Back to the bag!', who: 'YOU' }],
+    [{ ball: 'SS', to: 'b1' }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }],
+  ],
+  'u4-3-6-3:2': [
+    [{ ball: 'B', to: 'hole12', roll: true }, { field: 'YOU', to: 'hole12' }, { field: 'SS', to: 'b2' }, { run: 'R1', to: 'half12' }, { run: 'B', to: { x: 112, y: 128 } }],
+    [{ ball: 'YOU', to: 'b2' }, { run: 'R1', to: 2, ms: 600 }, { field: 'YOU', to: 'b1', ms: 600 }],
+    [{ out: 'R1' }, { ball: 'SS', to: 'b1' }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }],
+  ],
+
+  // u4-pop-priority — Pop-up priority
+  'u4-pop-priority:0': [
+    [{ ball: 'home', to: { x: 150, y: 70 }, fly: true }, { field: 'YOU', to: { x: 148, y: 78 }, ms: 700 }, { field: 'RF', to: { x: 151, y: 68 }, ms: 700 }],
+    [{ say: 'I got it! I got it!', who: 'RF' }, { field: 'YOU', to: { x: 142, y: 86 }, ms: 500 }],
+    [{ out: 'B' }],
+  ],
+  'u4-pop-priority:1': [
+    [{ ball: 'home', to: { x: 170, y: 140 }, fly: true }, { field: 'YOU', to: { x: 168, y: 138 }, ms: 800 }],
+    [{ say: 'Fence! I got it!', who: 'YOU' }],
+    [{ out: 'B' }],
+  ],
+
+  // u4-trail — Watch the turn at first
+  'u4-trail:0': [
+    [{ ball: 'home', to: 'shallowLF', roll: true }, { field: 'LF', to: 'shallowLF' }, { run: 'B', to: 1 }, { field: 'YOU', to: { x: 152, y: 98 }, ms: 500 }],
+    [{ run: 'B', to: { x: 132, y: 92 }, ms: 500 }, { field: 'YOU', to: 'b1', ms: 500 }, { say: 'Touched it. Now behind him!', who: 'YOU' }],
+    [{ ball: 'LF', to: 'SS' }, { run: 'B', to: 'back', ms: 600 }],
+  ],
+  'u4-trail:2': [
+    [{ ball: 'home', to: 'shallowRF', roll: true }, { field: 'RF', to: 'shallowRF' }, { run: 'B', to: 1 }, { field: 'YOU', to: { x: 152, y: 98 }, ms: 500 }],
+    [{ run: 'B', to: { x: 128, y: 88 }, ms: 500 }, { field: 'YOU', to: 'b1', ms: 500 }],
+    [{ ball: 'RF', to: 'b1' }, { run: 'B', to: 'back', ms: 700 }, { say: 'Behind him!', who: 'YOU' }],
+    [{ out: 'B' }],
+  ],
+
+  // u4-runner-third — Runner on third, grounder to you
+  'u4-runner-third:0': [
+    [{ ball: 'home', to: { x: 138, y: 96 }, roll: true }, { field: 'YOU', to: { x: 138, y: 96 }, ms: 500 }, { run: 'R3', to: 'lead3' }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ say: 'Look him back!', who: 'YOU' }, { run: 'R3', to: 'back', ms: 500 }],
+    [{ field: 'YOU', to: 'b1', ms: 500 }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }],
+  ],
+  'u4-runner-third:1': [
+    [{ ball: 'home', to: { x: 138, y: 96 }, roll: true }, { field: 'YOU', to: { x: 138, y: 96 }, ms: 500 }, { run: 'R3', to: 'half3H' }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ field: 'YOU', to: 'b1', ms: 500 }, { run: 'B', to: 1, ms: 700 }],
+    [{ out: 'B' }, { say: 'Three outs! Inning over.', who: 'YOU' }],
+  ],
+  'u4-runner-third:2': [
+    [{ ball: 'home', to: { x: 132, y: 112 }, roll: true }, { field: 'YOU', to: { x: 132, y: 112 }, ms: 500 }, { run: 'R3', to: 'half3H', ms: 700 }, { run: 'B', to: { x: 112, y: 128 }, ms: 800 }],
+    [{ ball: 'YOU', to: 'C' }, { run: 'R3', to: 'home', ms: 700 }],
+    [{ out: 'R3' }, { say: 'Cut off the run!', who: 'YOU' }],
+  ],
+
   // u5-steal-cover — Who covers second on a steal
   'u5-steal-cover:0': [
     [{ run: 'R1', to: 'lead1', ms: 600 }, { say: "Righty up — I've got the bag!", who: 'YOU' }],

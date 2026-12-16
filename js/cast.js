@@ -7,7 +7,7 @@
 
 export const CAST = {
   skip: { name: 'Skip', voice: 'en-US-AndrewNeural', rate: '+6%', pitch: '+0Hz' },
-  moonshot: { name: 'Moonshot', voice: 'en-US-RogerNeural', rate: '+8%', pitch: '+0Hz' },
+  bomber: { name: 'Bomber', voice: 'en-US-RogerNeural', rate: '+8%', pitch: '+0Hz' },
   rally: { name: 'Rally', voice: 'en-US-GuyNeural', rate: '+15%', pitch: '+20Hz' },
   frank: { name: 'Frank', voice: 'en-US-SteffanNeural', rate: '+0%', pitch: '+0Hz' },
   moss: { name: 'Moss', voice: 'en-US-ChristopherNeural', rate: '-6%', pitch: '-12Hz' },
@@ -18,8 +18,8 @@ export const CAST = {
 
 /** Unit id → character id. Units not listed are Skip's. */
 export const UNIT_SPEAKER = {
-  u2: 'moonshot', // Count Smarts
-  u11: 'moonshot', // Hitter's IQ
+  u2: 'bomber', // Count Smarts
+  u11: 'bomber', // Hitter's IQ
   u7: 'rally', // Baserunning
   u8: 'rally', // Leads & Steals
   u3: 'moss', // Outfield
